@@ -39,7 +39,7 @@ Bilan : **41 constats corrigés**, dont 7 de gravité élevée (4 trouvés par
 l'auteur, 3 par le relecteur indépendant), chacun avec un test de
 non-régression quand c'est possible ; le relecteur a aussi jugé insuffisante
 une correction de la première passe (carnet d'adresses, M-4), reprise depuis.
-**17 limites connues** sont documentées ci-dessous. La version 0.2.0 ajoute
+**18 limites connues** sont documentées ci-dessous. La version 0.2.0 ajoute
 les **points de contrôle signés** (section dédiée ci-dessous) : 6 problèmes
 trouvés en les auditant, tous corrigés avant livraison. La version 0.4.0
 remplace la preuve de travail SHA-256 par **RandomX** (section dédiée
@@ -163,7 +163,9 @@ fondateur, Smart App Control a bloqué le
 script de compilation de `randomx-rs` (voir R-08). Chaîne
 d'approvisionnement : `cargo audit` du 21 novembre 2026 (1 555 avis RustSec,
 68 dépendances, dont `randomx-rs` 1.6.0 et ses dépendances `bitflags`,
-`libc`, `thiserror` et `cmake`) : **aucun avis**.
+`libc`, `thiserror` et `cmake`) : **aucun avis**. Le 29 novembre 2026,
+l'avis RUSTSEC-2026-0620 a visé `curve25519-dalek` 4.1.3, sans effet sur
+les compilations de Kynovara, faites en stable (R-18).
 
 Points examinés :
 
@@ -427,6 +429,7 @@ enregistré avant diffusion).
 | R-15 | Faible | **Mineur intégré en mode léger** : ≈ 60 essais/s par fil, environ dix fois moins que le mode rapide (jeu de données de 2 Gio partagé entre les fils, comme XMRig), car `randomx-rs` ne permet pas ce partage sans code `unsafe`. Un attaquant équipé d'un mineur optimisé a donc un avantage par processeur sur les mineurs honnêtes. Mémoire : ≈ 256 Mio par fil de minage, plus 512 Mio au plus pour la vérification. | Mode rapide (modification de `randomx-rs` en amont, ou exception `unsafe` relue) ; interface pour mineurs externes (XMRig). | Avant le mainnet |
 | R-16 | Info | **RandomX tel quel** (configuration de Monero) : la puissance des mineurs de Monero, ou celle louée sur les places de marché RandomX, peut être dirigée vers Kynovara sans rien modifier. C'est le risque R-01 en bien moindre mesure (puissance de processeurs, moins concentrée et moins louable que SHA-256). | Décider avant le mainnet d'une variante propre à Kynovara (autre sel Argon2 : `docs/DECISIONS.md` § 4) ; points de contrôle signés en attendant. | À décider |
 | R-17 | Info | **Relecture « de confiance » du disque** (V-7) : au démarrage, la preuve RandomX des blocs relus n'est pas recalculée, ce qui suppose des règles identiques à l'écriture et à la relecture. Un changement futur de la hauteur d'activation ou du calendrier des clés, ou un dossier `blocks` copié depuis une autre machine, ferait relire des blocs RandomX jamais vérifiés par ces règles. | Enregistrer une empreinte des règles dans le dossier de données et tout revérifier si elle change ; en attendant, ne jamais copier un dossier `blocks` d'une source non fiable. | Avant le mainnet |
+| R-18 | Info | **Avis RUSTSEC-2026-0620** (29 novembre 2026) sur `curve25519-dalek` 4.1.3, la bibliothèque sur laquelle repose la vérification des signatures : une erreur de calcul dans son code AVX-512 peut faire refuser une signature valide (aucune falsification n'est décrite). En 4.1.3, ce code n'est compilé qu'avec un compilateur **nightly**, sur un processeur doté d'AVX-512 IFMA ; Kynovara est compilé en stable 1.97.0 (`rust-toolchain.toml`, image Docker, intégration continue) et n'est donc pas touché. Un nœud compilé en nightly sur un tel processeur pourrait en revanche refuser un bloc valide (une signature valide préparée exprès suffit) et quitter la chaîne. L'avis est ignoré dans `.cargo/audit.toml`, avec cette justification, pour que `cargo audit` signale de nouveau les avis suivants. | Ne jamais compiler Kynovara en nightly. Après l'activation de RandomX, passer à `curve25519-dalek` 5.1, seule version corrigée, donc à `ed25519-dalek` 3 : c'est un changement de règle de consensus (`docs/SPECIFICATION.md`), à vérifier sur les vecteurs de test et sur la chaîne réelle relue (mêmes signatures acceptées et refusées), puis retirer l'exception. | Avant le mainnet |
 
 ---
 
@@ -434,7 +437,7 @@ enregistré avant diffusion).
 
 1. R-01 : fait en 0.4.0 (RandomX), à éprouver sur le testnet et à faire
    relire de façon indépendante. Implémenter R-02 (en-têtes d'abord, travail
-   minimal), puis R-03 à R-06, R-14 et R-15 ; trancher R-16.
+   minimal), puis R-03 à R-06, R-14, R-15 et R-18 ; trancher R-16.
 2. Faire tourner un testnet public plusieurs semaines, avec des attaques
    simulées (minage égoïste, horodatages extrêmes, branches concurrentes,
    pairs malveillants).
@@ -463,3 +466,6 @@ cargo install cargo-audit
 ```powershell
 cargo audit
 ```
+
+`cargo audit` lit les exceptions de `.cargo/audit.toml`, chacune justifiée
+dans ce rapport (R-18).
