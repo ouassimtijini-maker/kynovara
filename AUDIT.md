@@ -1,4 +1,4 @@
-# Rapport d'audit — Kynovara 0.4.0
+# Rapport d'audit — Kynovara 0.4.1
 
 **Date** : 28 octobre 2026
 **Périmètre** : tout le dépôt — `kynovara-core` (règles de consensus),
@@ -39,13 +39,16 @@ Bilan : **41 constats corrigés**, dont 7 de gravité élevée (4 trouvés par
 l'auteur, 3 par le relecteur indépendant), chacun avec un test de
 non-régression quand c'est possible ; le relecteur a aussi jugé insuffisante
 une correction de la première passe (carnet d'adresses, M-4), reprise depuis.
-**18 limites connues** sont documentées ci-dessous. La version 0.2.0 ajoute
+**18 limites connues** sont documentées ci-dessous, dont une close depuis
+(R-18, en 0.4.1). La version 0.2.0 ajoute
 les **points de contrôle signés** (section dédiée ci-dessous) : 6 problèmes
 trouvés en les auditant, tous corrigés avant livraison. La version 0.4.0
 remplace la preuve de travail SHA-256 par **RandomX** (section dédiée
 ci-dessous) : 3 constats de la relecture de l'auteur et 8 de la relecture
 indépendante, dont un de gravité élevée (V-1), tous corrigés sauf V-7
-(documenté, R-17).
+(documenté, R-17). La version 0.4.1 change de bibliothèques de signature
+pour corriger l'avis RUSTSEC-2026-0620, sans changer aucun verdict
+(section dédiée ci-dessous).
 
 ---
 
@@ -68,7 +71,7 @@ indépendante, dont un de gravité élevée (V-1), tous corrigés sauf V-7
    interdit hors des tests, débordements arithmétiques contrôlés même en
    version optimisée (`overflow-checks = true`) ; le relecteur a vérifié
    qu'aucun calcul contrôlé par un pair ou par le RPC ne peut déborder.
-4. **Tests** (223 depuis la 0.4.0, tous verts en mode optimisé sous Linux) :
+4. **Tests** (227 depuis la 0.4.1, tous verts en mode optimisé sous Linux) :
    - vecteurs officiels : RFC 8032 (Ed25519), BIP-39 (8 vecteurs), SLIP-0010,
      BIP-350 (valides et invalides), FIPS 180 (SHA-256), RandomX (4 vecteurs
      du dépôt de référence tevador/RandomX) ;
@@ -97,10 +100,12 @@ indépendante, dont un de gravité élevée (V-1), tous corrigés sauf V-7
    d'avis de sécurité RustSec (état du 27 octobre 2026) : **aucun avis**
    ne touche les versions utilisées ; toutes les versions exigées existent sur
    crates.io et aucune n'est retirée (index du 28 octobre 2026). Les
-   bibliothèques de signature (`ed25519-dalek` 2.2.0, `curve25519-dalek`
-   4.1.3) sont **épinglées** : la vérification d'une signature est une règle
-   de consensus et ne doit jamais changer par une mise à jour automatique
-   (la 4.2.0 de `curve25519-dalek` a d'ailleurs été retirée par ses auteurs).
+   bibliothèques de signature (`ed25519-dalek` 3.0.0, `curve25519-dalek`
+   5.1.0 depuis la 0.4.1 ; 2.2.0 et 4.1.3 auparavant) sont **épinglées** :
+   la vérification d'une signature est une règle de consensus et ne doit
+   jamais changer par une mise à jour automatique (la 4.2.0 de
+   `curve25519-dalek` a d'ailleurs été retirée par ses auteurs, et sa 5.0.0
+   est visée par l'avis RUSTSEC-2026-0620).
    L'intégration continue fournie relance `cargo audit` chaque semaine.
 
 Échelle de gravité : **Critique** (perte de fonds ou scission du réseau,
@@ -108,6 +113,91 @@ exploitable), **Élevée** (déni de service grave, perte de données, ou piège
 latent menant à une perte de fonds), **Moyenne**, **Faible**, **Info**.
 
 ---
+
+## Version 0.4.1 : bibliothèques de signature (RUSTSEC-2026-0620)
+
+**Aucun changement de règle de consensus** : les mêmes signatures sont
+acceptées et refusées qu'en 0.4.0 (vérifications ci-dessous). Les nœuds 0.4.0
+et 0.4.1 restent compatibles ; la mise à jour corrige un avis de sécurité sur
+une dépendance et n'est pas obligatoire pour suivre la chaîne.
+
+- `ed25519-dalek` 2.2.0 → **3.0.0** et `curve25519-dalek` 4.1.3 → **5.1.0**,
+  versions exactes. La 5.1.0 est la seule version corrigée de l'avis
+  RUSTSEC-2026-0620 (R-18) ; `ed25519-dalek` 3.0.0 accepterait aussi la
+  5.0.0, première à compiler le code AVX-512 avec un compilateur stable et
+  touchée par l'avis : l'épinglage direct de `curve25519-dalek` l'interdit.
+  Même configuration qu'avant : fonctionnalité `zeroize` seule (`std`
+  n'existe plus en 3.0.0), sans tables précalculées. Rust 1.88 au plus est
+  demandé par les nouvelles dépendances (`sha2` 0.11.3) : le minimum de
+  l'espace de travail (1.89) ne change pas.
+- Aucun changement de code : `crypto.rs` appelle les mêmes fonctions
+  (`VerifyingKey::from_bytes`, `is_weak`, `verify_strict`,
+  `SigningKey::from_bytes`, `sign`).
+- `.cargo/audit.toml` supprimé : `cargo audit` ne déclare plus aucune
+  exception.
+
+**Nature de la vérification**, le 30 novembre 2026, par l'auteur du code
+(Claude), sans relecture indépendante :
+
+1. **Relecture des sources** des deux versions. Dans `ed25519-dalek`,
+   `verify_strict`, `from_bytes`, `is_weak`, le contrôle de S et le calcul du
+   défi k sont identiques (seul change le découpage des messages en morceaux,
+   sans effet pour un message d'un seul tenant). Dans `curve25519-dalek`, les
+   fonctions dont dépend la vérification sont identiques (décompression,
+   ordre faible, réduction et canonicité des scalaires, multiplication par la
+   base) ou réorganisées avec les mêmes formules : compression des points,
+   carré du corps en série 64 bits, double multiplication (macro
+   `add_naf_digit`, même code une fois développée), soustraction des
+   scalaires ; le code AVX2 n'a que des changements cosmétiques. La 5.1.0
+   ajoute une vérification formelle (Lean) du code série.
+2. **Banc d'essai différentiel** (`outils/differentiel-ed25519`) : les deux
+   versions dans le même programme, sur les mêmes entrées, en comparant
+   séparément décodage de la clé, ordre faible et vérification stricte :
+   5 vecteurs de la RFC 8032, 391 cas limites construits (A ou R d'ordre
+   faible ou mixte, équation satisfaite ou non, S non canonique, encodages
+   non canoniques ou hors de la courbe, matrice ZIP-215), 50 296 variantes
+   d'un bit des 34 signatures valides, 1 000 000 de tours aléatoires
+   (6 000 000 de signatures, dont 1 077 735 valides ; clés et signatures
+   produites ; 9 000 000 d'opérations de courbe comparées directement).
+   **Aucune différence**, et la même empreinte des 6 050 699 verdicts pour
+   chaque façon de compiler `curve25519-dalek` : par défaut (AVX2 choisi à
+   l'exécution), série 64 bits, série 32 bits, fiat-crypto (arithmétique
+   prouvée en Coq), compilation native ; et, hors configuration Kynovara,
+   avec tables précalculées et code AVX-512 IFMA. Limite : la même campagne
+   ne voit pas non plus le bogue de la 5.0.0, qui ne se déclenche que sur des
+   entrées précises ; un tirage aléatoire ne prouve donc l'égalité que sur ce
+   qu'il essaie, d'où la relecture du point 1.
+3. **Tests permanents**, valeurs relevées avec la 2.2.0 avant le changement
+   et retrouvées avec la 3.0.0 : `tests/signatures_ed25519.rs` (les 391 cas
+   et leur verdict ; toute variante d'un bit des 22 signatures valides
+   refusée ; délégation, points de contrôle et révocation signés par la clé
+   du regtest, reproduits octet pour octet et acceptés), les 5 vecteurs de la
+   RFC 8032 dans `crypto.rs`, et `kynovara-wallet/tests/cles_figees.rs` (deux
+   phrases de 24 mots : mêmes adresses, clés publiques, signatures et clés
+   maîtresses sur les trois réseaux). 4 nouveaux tests en tout (227), tous
+   verts sous Linux (Docker, sans réseau).
+4. **Chaîne réelle**, avec l'accord du fondateur : la 0.4.1 a relu sans
+   réseau deux copies successives de la chaîne du testnet (volume du nœud
+   monté en lecture seule ; seuls `blocks/` et `checkpoints.dat` copiés,
+   jamais la clé de signature), la seconde jusqu'à la hauteur 19 958 : aucun
+   bloc refusé ni ignoré, et le dernier point de contrôle réel (signature de
+   la clé déléguée, délégation signée par la clé maîtresse) vérifié et
+   appliqué. Ces 19 958 blocs ne contiennent **aucun transfert**, seulement
+   des récompenses de minage, qui ne portent pas de signature : cet essai ne
+   revérifie donc aucune signature de transaction réelle, seulement celles du
+   point de contrôle (les signatures de transactions relèvent des points 2
+   et 3). Tous ces blocs sont antérieurs à l'activation de RandomX.
+
+**Code AVX-512** : avec la configuration de Kynovara (sans tables
+précalculées), `curve25519-dalek` 5.1.0 ne sait pas compiler son code AVX-512
+IFMA (un import non conditionné dans `vartime_triple_base.rs`). Le code visé
+par l'avis ne peut donc entrer dans aucun binaire de Kynovara : les
+compilations par défaut (image Docker, intégration continue) utilisent l'AVX2
+ou le code série, comme la 0.4.0. Revers : compiler avec
+`-C target-cpu=native` sur un processeur AVX-512 IFMA (une partie des Intel
+depuis Ice Lake, AMD depuis Zen 4) échoue, sauf à ajouter
+`--cfg curve25519_dalek_backend="simd"` ; une erreur de compilation vaut mieux
+qu'un changement silencieux de code de calcul dans le consensus.
 
 ## Version 0.4.0 : preuve de travail RandomX
 
@@ -165,7 +255,7 @@ d'approvisionnement : `cargo audit` du 21 novembre 2026 (1 555 avis RustSec,
 68 dépendances, dont `randomx-rs` 1.6.0 et ses dépendances `bitflags`,
 `libc`, `thiserror` et `cmake`) : **aucun avis**. Le 29 novembre 2026,
 l'avis RUSTSEC-2026-0620 a visé `curve25519-dalek` 4.1.3, sans effet sur
-les compilations de Kynovara, faites en stable (R-18).
+les compilations de Kynovara, faites en stable (R-18, corrigé en 0.4.1).
 
 Points examinés :
 
@@ -429,7 +519,7 @@ enregistré avant diffusion).
 | R-15 | Faible | **Mineur intégré en mode léger** : ≈ 60 essais/s par fil, environ dix fois moins que le mode rapide (jeu de données de 2 Gio partagé entre les fils, comme XMRig), car `randomx-rs` ne permet pas ce partage sans code `unsafe`. Un attaquant équipé d'un mineur optimisé a donc un avantage par processeur sur les mineurs honnêtes. Mémoire : ≈ 256 Mio par fil de minage, plus 512 Mio au plus pour la vérification. | Mode rapide (modification de `randomx-rs` en amont, ou exception `unsafe` relue) ; interface pour mineurs externes (XMRig). | Avant le mainnet |
 | R-16 | Info | **RandomX tel quel** (configuration de Monero) : la puissance des mineurs de Monero, ou celle louée sur les places de marché RandomX, peut être dirigée vers Kynovara sans rien modifier. C'est le risque R-01 en bien moindre mesure (puissance de processeurs, moins concentrée et moins louable que SHA-256). | Décider avant le mainnet d'une variante propre à Kynovara (autre sel Argon2 : `docs/DECISIONS.md` § 4) ; points de contrôle signés en attendant. | À décider |
 | R-17 | Info | **Relecture « de confiance » du disque** (V-7) : au démarrage, la preuve RandomX des blocs relus n'est pas recalculée, ce qui suppose des règles identiques à l'écriture et à la relecture. Un changement futur de la hauteur d'activation ou du calendrier des clés, ou un dossier `blocks` copié depuis une autre machine, ferait relire des blocs RandomX jamais vérifiés par ces règles. | Enregistrer une empreinte des règles dans le dossier de données et tout revérifier si elle change ; en attendant, ne jamais copier un dossier `blocks` d'une source non fiable. | Avant le mainnet |
-| R-18 | Info | **Avis RUSTSEC-2026-0620** (29 novembre 2026) sur `curve25519-dalek` 4.1.3, la bibliothèque sur laquelle repose la vérification des signatures : une erreur de calcul dans son code AVX-512 peut faire refuser une signature valide (aucune falsification n'est décrite). En 4.1.3, ce code n'est compilé qu'avec un compilateur **nightly**, sur un processeur doté d'AVX-512 IFMA ; Kynovara est compilé en stable 1.97.0 (`rust-toolchain.toml`, image Docker, intégration continue) et n'est donc pas touché. Un nœud compilé en nightly sur un tel processeur pourrait en revanche refuser un bloc valide (une signature valide préparée exprès suffit) et quitter la chaîne. L'avis est ignoré dans `.cargo/audit.toml`, avec cette justification, pour que `cargo audit` signale de nouveau les avis suivants. | Ne jamais compiler Kynovara en nightly. Après l'activation de RandomX, passer à `curve25519-dalek` 5.1, seule version corrigée, donc à `ed25519-dalek` 3 : c'est un changement de règle de consensus (`docs/SPECIFICATION.md`), à vérifier sur les vecteurs de test et sur la chaîne réelle relue (mêmes signatures acceptées et refusées), puis retirer l'exception. | Avant le mainnet |
+| R-18 | Info — **close en 0.4.1** | **Avis RUSTSEC-2026-0620** (29 novembre 2026) sur `curve25519-dalek` 4.1.3, la bibliothèque sur laquelle repose la vérification des signatures : une erreur de calcul dans son code AVX-512 peut faire refuser une signature valide (aucune falsification n'est décrite). En 4.1.3, ce code n'est compilé qu'avec un compilateur **nightly**, sur un processeur doté d'AVX-512 IFMA ; Kynovara 0.4.0 est compilé en stable 1.97.0 (`rust-toolchain.toml`, image Docker, intégration continue) et n'était donc pas touché. L'avis a été ignoré dans `.cargo/audit.toml` du 30 novembre 2026 à la 0.4.1. **Corrigé en 0.4.1** : `ed25519-dalek` 3.0.0 sur `curve25519-dalek` 5.1.0, seule version corrigée, avec exactement les mêmes verdicts (section « Version 0.4.1 ») ; exception retirée, `.cargo/audit.toml` supprimé. | — | Non (corrigé) |
 
 ---
 
@@ -437,7 +527,7 @@ enregistré avant diffusion).
 
 1. R-01 : fait en 0.4.0 (RandomX), à éprouver sur le testnet et à faire
    relire de façon indépendante. Implémenter R-02 (en-têtes d'abord, travail
-   minimal), puis R-03 à R-06, R-14, R-15 et R-18 ; trancher R-16.
+   minimal), puis R-03 à R-06, R-14 et R-15 ; trancher R-16.
 2. Faire tourner un testnet public plusieurs semaines, avec des attaques
    simulées (minage égoïste, horodatages extrêmes, branches concurrentes,
    pairs malveillants).
@@ -467,5 +557,7 @@ cargo install cargo-audit
 cargo audit
 ```
 
-`cargo audit` lit les exceptions de `.cargo/audit.toml`, chacune justifiée
-dans ce rapport (R-18).
+`cargo audit` ne doit signaler aucun avis : depuis la 0.4.1, aucune exception
+n'est déclarée (R-18 est close). Le banc d'essai différentiel des
+bibliothèques de signature se relance dans Docker :
+[outils/differentiel-ed25519/README.md](outils/differentiel-ed25519/README.md).

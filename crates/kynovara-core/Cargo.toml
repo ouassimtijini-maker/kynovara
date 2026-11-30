@@ -10,7 +10,8 @@ license.workspace = true
 [dependencies]
 sha2.workspace = true
 ed25519-dalek.workspace = true
-# Dépendance directe uniquement pour épingler la version exacte (consensus).
+# Dépendance directe uniquement pour épingler la version exacte (consensus) :
+# ed25519-dalek 3.0.0 accepterait n'importe quelle 5.x.
 curve25519-dalek.workspace = true
 randomx-rs.workspace = true
 
