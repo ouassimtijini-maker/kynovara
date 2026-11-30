@@ -1,9 +1,9 @@
 # Image Linux du nœud Kynovara (utile quand Windows bloque les programmes non
 # signés, par exemple avec Smart App Control).
 #
-#   docker build -t kynovara:0.4.0 .
+#   docker build -t kynovara:0.4.1 .
 #   docker run -d --name kynovara-testnet --restart unless-stopped \
-#     -v kynovara-testnet:/data kynovara:0.4.0 --mine --mining-address <tkyn1…> --threads 2
+#     -v kynovara-testnet:/data kynovara:0.4.1 --mine --mining-address <tkyn1…> --threads 2
 #   docker exec -it kynovara-testnet kynovara-cli --datadir /data info
 #
 # Mémoire : RandomX demande environ 256 Mio par fil de minage, plus 512 Mio au

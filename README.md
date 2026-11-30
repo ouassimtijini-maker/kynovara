@@ -13,7 +13,7 @@ son propre réseau, son propre bloc de genèse, son propre minage.
 > ⚠️ **Réseau de test : les KYNO n'ont aucune valeur. Aucune vente, aucune
 > prévente, aucun investissement, aucune promesse.** Lis [AVIS.md](AVIS.md).
 
-> **État du projet : version 0.4.0, réseau de test public ouvert depuis le
+> **État du projet : version 0.4.1, réseau de test public ouvert depuis le
 > 31 octobre 2026.** Le réseau principal (« mainnet ») n'est pas lancé. Avant
 > tout lancement public avec de la vraie valeur, lis
 > [docs/LANCEMENT.md](docs/LANCEMENT.md) et [AUDIT.md](AUDIT.md).
@@ -27,8 +27,8 @@ son propre réseau, son propre bloc de genèse, son propre minage.
 Avec Docker, en trois commandes (détails : [docs/REJOINDRE.md](docs/REJOINDRE.md)) :
 
 ```sh
-docker build -t kynovara:0.4.0 .
-docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:0.4.0
+docker build -t kynovara:0.4.1 .
+docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:0.4.1
 docker exec kynovara kynovara-cli --datadir /data info
 ```
 

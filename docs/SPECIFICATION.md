@@ -63,11 +63,27 @@ dépasser cette borne **[consensus]**.
 ## 4. Clés, signatures, adresses
 
 - Signatures **Ed25519** (RFC 8032). Une signature est valide **[consensus]**
-  si et seulement si `VerifyingKey::verify_strict` de `ed25519-dalek` 2.2.0
-  l'accepte et que la clé n'est pas d'ordre faible. La vérification stricte
-  refuse les signatures non canoniques : un tiers ne peut pas modifier une
-  signature existante. Les versions de `ed25519-dalek` et `curve25519-dalek`
-  sont épinglées pour cette raison.
+  si et seulement si `VerifyingKey::verify_strict` de `ed25519-dalek` 3.0.0
+  (sur `curve25519-dalek` 5.1.0) l'accepte et que la clé n'est pas d'ordre
+  faible. Jusqu'à la 0.4.0 : `ed25519-dalek` 2.2.0 sur `curve25519-dalek`
+  4.1.3, qui rend exactement les mêmes verdicts (cas limites figés par
+  `crates/kynovara-core/tests/signatures_ed25519.rs`, banc d'essai
+  différentiel `outils/differentiel-ed25519`). En détail, pour une clé A
+  (32 octets), une signature R ‖ S (32 + 32 octets) et un message M :
+  1. A se décode en un point de la courbe (une ordonnée non réduite, y + p,
+     est acceptée par le décodage) et n'est pas d'ordre faible : [8]A n'est
+     pas l'élément neutre ;
+  2. S < L, l'ordre du groupe (encodage canonique) ;
+  3. R se décode en un point qui n'est pas d'ordre faible ;
+  4. k = SHA-512(R ‖ A ‖ M) mod L, calculé sur les octets reçus ;
+  5. l'encodage canonique de [S]B − [k]A est égal, octet pour octet, à R
+     (équation sans cofacteur ; un R non canonique est donc toujours refusé).
+
+  Une clé d'ordre mixte (A = a·B + T, T d'ordre faible) est acceptée quand
+  l'équation est satisfaite. La vérification stricte refuse les signatures
+  non canoniques : un tiers ne peut pas modifier une signature existante.
+  Les versions de `ed25519-dalek` et `curve25519-dalek` sont épinglées pour
+  cette raison.
 - Empreinte de clé : les 20 premiers octets de `H_pubkey-hash(clé publique)`.
 - Adresse : Bech32m (BIP-350) du préfixe du réseau et des données
   `version (0) ‖ empreinte (20 octets)`. Exemple : `tkyn1q…`. Une adresse d'un
