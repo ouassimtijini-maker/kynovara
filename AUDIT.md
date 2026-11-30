@@ -176,6 +176,17 @@ une dépendance et n'est pas obligatoire pour suivre la chaîne.
    phrases de 24 mots : mêmes adresses, clés publiques, signatures et clés
    maîtresses sur les trois réseaux). 4 nouveaux tests en tout (227), tous
    verts sous Linux (Docker, sans réseau).
+4. **Chaîne réelle**, avec l'accord du fondateur : la 0.4.1 a relu sans
+   réseau deux copies successives de la chaîne du testnet (volume du nœud
+   monté en lecture seule ; seuls `blocks/` et `checkpoints.dat` copiés,
+   jamais la clé de signature), la seconde jusqu'à la hauteur 19 958 : aucun
+   bloc refusé ni ignoré, et le dernier point de contrôle réel (signature de
+   la clé déléguée, délégation signée par la clé maîtresse) vérifié et
+   appliqué. Ces 19 958 blocs ne contiennent **aucun transfert**, seulement
+   des récompenses de minage, qui ne portent pas de signature : cet essai ne
+   revérifie donc aucune signature de transaction réelle, seulement celles du
+   point de contrôle (les signatures de transactions relèvent des points 2
+   et 3). Tous ces blocs sont antérieurs à l'activation de RandomX.
 
 **Code AVX-512** : avec la configuration de Kynovara (sans tables
 précalculées), `curve25519-dalek` 5.1.0 ne sait pas compiler son code AVX-512
