@@ -10,30 +10,47 @@
 **Kynovara** est une cryptomonnaie à preuve de travail écrite en Rust, de zéro :
 son propre réseau, son propre bloc de genèse, son propre minage.
 
-> ⚠️ **Réseau de test : les KYNO n'ont aucune valeur. Aucune vente, aucune
-> prévente, aucun investissement, aucune promesse.** Lis [AVIS.md](AVIS.md).
+> ⚠️ **Logiciel expérimental, lancé sans audit externe ni vérification
+> juridique.** Les KYNO ne sont pas un placement : aucune promesse de valeur.
+> Ceux du réseau de test n'ont aucune valeur. Lis [AVIS.md](AVIS.md).
 
-> **État du projet : version 0.4.0, réseau de test public ouvert depuis le
-> 31 octobre 2026.** Le réseau principal (« mainnet ») n'est pas lancé. Avant
-> tout lancement public avec de la vraie valeur, lis
-> [docs/LANCEMENT.md](docs/LANCEMENT.md) et [AUDIT.md](AUDIT.md).
+> **État du projet : version 1.0.0. Réseau principal lancé le 1er décembre
+> 2026** (genèse `8f01bdf3…2cd0`), sans pièce créée à l'avance ; aucun envoi
+> possible avant le bloc 21 600, environ 30 jours. Réseau de test public
+> ouvert depuis le 31 octobre 2026.
 
-> 🔁 **Mise à jour obligatoire avant le bloc 21 000 (vers le 2 décembre
-> 2026)** : la preuve de travail du testnet passe de SHA-256 à **RandomX**.
+> 🔁 **Réseau de test : mise à jour obligatoire avant le bloc 21 000 (vers le
+> 2 décembre 2026)** : sa preuve de travail passe de SHA-256 à **RandomX**.
 > Les nœuds 0.3.x resteront bloqués sur l'ancienne chaîne.
+
+## Rejoindre le réseau principal
+
+Avec Docker, à partir de l'archive de la
+[dernière version](https://github.com/ouassimtijini-maker/kynovara/releases)
+(détails : [docs/REJOINDRE.md](docs/REJOINDRE.md)) :
+
+```sh
+docker build -t kynovara:1.0.0 .
+docker run -d --name kynovara-mainnet --restart unless-stopped --cpus 2 -v kynovara-mainnet:/data kynovara:1.0.0 --network mainnet
+docker exec kynovara-mainnet kynovara-cli --network mainnet --datadir /data info
+```
+
+Le nœud trouve seul le serveur public `51.222.143.109:9733` ; aucun port à
+ouvrir. On mine dès maintenant, mais les envois sont bloqués jusqu'au
+bloc 21 600 (période de rodage).
 
 ## Rejoindre le réseau de test
 
-Avec Docker, en trois commandes (détails : [docs/REJOINDRE.md](docs/REJOINDRE.md)) :
+Mêmes commandes, sans `--network mainnet`, avec un autre nom de conteneur et
+de volume :
 
 ```sh
-docker build -t kynovara:0.4.0 .
-docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:0.4.0
+docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:1.0.0
 docker exec kynovara kynovara-cli --datadir /data info
 ```
 
-Le nœud trouve seul le serveur public `51.222.143.109:19733` ; aucun port à
-ouvrir. Les envois sont bloqués jusqu'au bloc 6 000 (période de rodage).
+Le nœud trouve seul le serveur public `51.222.143.109:19733`. Les KYNO du
+réseau de test n'ont aucune valeur.
 
 ## Défi : casse Kynovara
 
@@ -68,7 +85,7 @@ En bref, techniquement :
 
 Le nom **Kynovara**, le ticker **KYNO** et les préfixes d'adresse
 **`kyn` / `tkyn` / `rkyn`** sont choisis ; la vérification de marque et l'avis
-juridique restent à faire avant le lancement : voir [docs/DECISIONS.md](docs/DECISIONS.md).
+juridique restent à faire : voir [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Les trois réseaux
 
@@ -76,17 +93,17 @@ juridique restent à faire avant le lancement : voir [docs/DECISIONS.md](docs/DE
 |---|---|---|
 | `regtest` | Découverte et tests : les blocs se minent **instantanément** sur commande. | 29733 / 29734 |
 | `testnet` | Réseau de test avec une **vraie difficulté** : pour miner sur ton PC, seul ou avec d'autres machines. | 19733 / 19734 |
-| `mainnet` | Le futur réseau principal. **Pas encore lancé** : le nœud refuse de démarrer dessus. | 9733 / 9734 |
+| `mainnet` | Le **réseau principal**, lancé le 1er décembre 2026 (envois possibles à partir du bloc 21 600). | 9733 / 9734 |
 
 ## Par où commencer
 
-0. **Rejoindre le réseau de test** (Docker) : [docs/REJOINDRE.md](docs/REJOINDRE.md)
+0. **Rejoindre le réseau principal ou le réseau de test** (Docker) : [docs/REJOINDRE.md](docs/REJOINDRE.md)
 1. **Installer et compiler** : [docs/INSTALLATION-WINDOWS.md](docs/INSTALLATION-WINDOWS.md)
 2. **Premiers pas** (créer un portefeuille, miner, envoyer) : [docs/DEMARRAGE.md](docs/DEMARRAGE.md)
 3. **Comprendre les règles** : [docs/SPECIFICATION.md](docs/SPECIFICATION.md)
 4. **Interface RPC** (pour tes propres outils) : [docs/RPC.md](docs/RPC.md)
-5. **Décisions à prendre avant le lancement** : [docs/DECISIONS.md](docs/DECISIONS.md)
-6. **Feuille de route vers le réseau principal** : [docs/LANCEMENT.md](docs/LANCEMENT.md)
+5. **Décisions du projet** : [docs/DECISIONS.md](docs/DECISIONS.md)
+6. **Feuille de route et lancement du réseau principal** : [docs/LANCEMENT.md](docs/LANCEMENT.md)
 7. **Rapport d'audit** : [AUDIT.md](AUDIT.md)
 
 ## Organisation du code

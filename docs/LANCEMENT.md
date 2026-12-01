@@ -5,6 +5,22 @@ Kynovara 0.1 est une base solide pour le **développement local** et un
 vraie valeur, dans l'ordre. Ne saute pas d'étape : une erreur de consensus
 après le lancement peut coûter de l'argent réel à des gens réels.
 
+> **Réseau principal lancé le 1er décembre 2026 (version 1.0.0), à la
+> demande du fondateur, avant la fin de cette feuille de route.** Étapes
+> sautées ou inachevées :
+>
+> - **audit externe** (phase 4) : aucun ;
+> - **juridique et fiscal** (phase 6) : aucune vérification ; aucune vente ni
+>   prévente avant l'avis d'un avocat ;
+> - **RandomX sur un vrai réseau** (phases 3 et 5) : le testnet ne l'active
+>   qu'au bloc 21 000, le lendemain du lancement ;
+> - renforcement technique (phase 3) : points 2 à 7 non faits ; un seul nœud
+>   d'amorçage ; programmes non signés.
+>
+> Garde-fous : aucun envoi avant le bloc 21 600 (environ 30 jours), ce qui
+> laisse le temps de corriger, voire de relancer la chaîne, sans léser
+> personne ; points de contrôle signés par le fondateur jusqu'au bloc 525 600.
+
 ---
 
 ## Phase 1 — Développement local (maintenant)
@@ -95,6 +111,13 @@ professionnel, pas à la remplacer.**
   promettre une valeur.
 
 ## Phase 7 — Cérémonie de lancement (genèse du réseau principal)
+
+> **Faite le 1er décembre 2026** (version 1.0.0, non auditée). Genèse minée à
+> 1 h 20 UTC, 8 fils, 93 s : message « Kynovara 2026-12-01 testnet 20025
+> 0000000154d553d8c480dfce » (il cite le bloc 20 025 du testnet, de 1 h 05
+> UTC), nonce 37 995, empreinte
+> `8f01bdf34f81a28fca63d00dcaee02af8e314595fc228bfe981ed7193cfc2cd0`, cible
+> 2²⁴⁰. Nœud d'amorçage : `51.222.143.109:9733`.
 
 1. Geler le code (version publiée, étiquetée, auditée).
 2. Choisir la date et le message de genèse (ex. titre d'un journal du jour).

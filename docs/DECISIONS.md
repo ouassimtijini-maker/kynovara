@@ -139,10 +139,12 @@ concurrents (« orphelins ») ; une taille plus grande alourdit les nœuds.
 - **Cible de la genèse** (difficulté des 120 premiers blocs) : à régler selon
   la puissance attendue au lancement. Trop facile : les premiers blocs partent
   en quelques secondes ; trop difficile : démarrage lent. La difficulté
-  s'ajuste ensuite automatiquement. Valeur provisoire depuis le passage à
-  RandomX : 2²⁴⁰ − 1, environ 65 000 essais par bloc, soit 2 minutes pour
-  ≈ 550 essais/s (une dizaine de fils en mode léger). Mesurer la puissance
-  réelle sur le testnet avant de la fixer.
+  s'ajuste ensuite automatiquement. **Fixée au lancement (1er décembre
+  2026) : 2²⁴⁰ − 1**, environ 65 000 essais par bloc, soit 2 minutes pour
+  ≈ 550 essais/s (une dizaine de fils en mode léger). Mesure faite en minant
+  la genèse : environ 51 essais/s par fil, soit environ 2 min 40 par bloc
+  pour 8 fils. La puissance réelle n'a pas pu être mesurée sur le testnet, qui
+  n'active RandomX qu'au bloc 21 000.
 - **Fenêtre LWMA** (120 blocs) et **cible minimale** RandomX (provisoire :
   2²⁴⁸ − 1).
 
@@ -156,6 +158,12 @@ n'a miné en secret avant cette date.
 
 **Comment** : `kynovara-cli --network mainnet genesis --message "…"` puis
 reporter les valeurs affichées dans `params.rs` (voir `LANCEMENT.md`).
+
+**Choix (1er décembre 2026)** : au lieu d'un titre de journal, le message cite
+le dernier bloc du réseau de test, public et horodaté : « Kynovara 2026-12-01
+testnet 20025 0000000154d553d8c480dfce ». La genèse ne peut donc pas être
+antérieure au bloc 20 025 du testnet (1 h 05 UTC) ; elle a été minée à
+1 h 20 UTC.
 
 ## 10. Licence du code — choisie : MIT ou Apache-2.0, au choix
 
@@ -209,7 +217,7 @@ signé à chaque bloc limite toute réécriture au dernier bloc.
 | Type de pièce SLIP-44 (dérivation des clés) | 9733 (provisoire) — faire enregistrer un numéro officiel auprès de SatoshiLabs (SLIP-0044) | `slip44_coin_type`, `params.rs` |
 | Octets magiques P2P | `KYNM` | `magic`, `params.rs` |
 | Ports | 9733 / 9734 | `params.rs` |
-| Nœuds d'amorçage (« seeds ») | testnet : `51.222.143.109:19733` (serveur du fondateur, OVH Beauharnois, depuis la version 0.3.2) ; mainnet : aucun | ajouter d'autres serveurs, chez d'autres hébergeurs et d'autres personnes, avant le lancement du réseau principal |
+| Nœuds d'amorçage (« seeds ») | testnet : `51.222.143.109:19733` (serveur du fondateur, OVH Beauharnois, depuis la version 0.3.2) ; mainnet : `51.222.143.109:9733` (même serveur, depuis la version 1.0.0) | ajouter d'autres serveurs, chez d'autres hébergeurs et d'autres personnes : le réseau principal a été lancé avec un seul nœud d'amorçage |
 | Gouvernance des mises à jour | — | qui publie les versions, comment une règle de consensus évolue |
 
 ## 13. Période de rodage (aucun envoi au début) — choisi : date fixe
@@ -225,10 +233,9 @@ découvert pendant le rodage peut être corrigé, voire la chaîne relancée, sa
 léser personne.
 
 **Valeurs** : testnet — premiers envois au bloc 6 000 (environ une semaine
-après la décision) ; mainnet — **à trancher au lancement**, proposition
-21 600 blocs (≈ 30 jours). Pour durer plus longtemps, il faudra le décider
-**avant** la genèse : prolonger ensuite exige une nouvelle version adoptée par
-tous les nœuds, et raccourcir aussi.
+après la décision) ; mainnet — **premiers envois au bloc 21 600**
+(≈ 30 jours), fixé au lancement du 1er décembre 2026. Prolonger ou raccourcir
+exige désormais une nouvelle version adoptée par tous les nœuds.
 
 **Limites** : on ne peut pas empêcher quelqu'un de vendre hors du réseau ses
 24 mots ou un fichier de portefeuille (déconseillé, et facile à frauder pour le
