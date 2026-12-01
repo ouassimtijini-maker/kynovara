@@ -555,4 +555,6 @@ nœud n'a pas atteint ce point, `info` affiche « synchronisation incomplète »
 
 **Paramètres** : regtest — clé maîtresse publique de test (phrase « abandon »
 × 23 puis « art »), sans fin ; testnet — clé du fondateur
-`c74fc559…14ef6be`, fin à la hauteur 525 600 (environ 2 ans) ; mainnet — décidés au lancement.
+`c74fc559…14ef6be`, fin à la hauteur 525 600 (environ 2 ans) ; mainnet — clé du
+fondateur `35afa030…6994c356` (créée le 1er décembre 2026), fin à la hauteur
+525 600 (environ 2 ans après le lancement).

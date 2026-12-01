@@ -294,7 +294,9 @@ pub static MAINNET: ConsensusParams = ConsensusParams {
     slip44_coin_type: 9733,
     // Clé maîtresse du fondateur (créée le 1er décembre 2026 avec
     // « kynovara-cli checkpoint master-new »). Fin : environ 2 ans de blocs.
-    checkpoint_master: None,
+    checkpoint_master: Some(PublicKey(
+        Hash256::from_hex_const("35afa0303a8d8784f5740bcd8988dc9aef2ac40bb1b33b1e18415ba66994c356").0,
+    )),
     checkpoint_sunset_height: 525_600,
     // Aucun point signé au lancement.
     release_checkpoints: &[],
@@ -555,7 +557,7 @@ mod tests {
         use std::collections::HashSet;
         // Une signature fausse est refusée proprement (et non par une clé
         // illisible) : la clé publique inscrite est un point Ed25519 valide.
-        for p in [&REGTEST, &TESTNET] {
+        for p in [&REGTEST, &TESTNET, &MAINNET] {
             let key = p.checkpoint_master.expect("clé maîtresse inscrite");
             assert!(crate::crypto::is_valid_public_key(&key), "{}", p.network);
             let cp = Checkpoint {
