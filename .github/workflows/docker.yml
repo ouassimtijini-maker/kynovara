@@ -1,0 +1,62 @@
+# Image Docker officielle : à chaque version publiée sur GitHub, construit
+# l'image du nœud à partir de son étiquette (tous les tests sont relancés
+# pendant la construction) et la publie sur le registre de GitHub, ghcr.io.
+# On rejoint alors le réseau en une commande, sans compiler.
+name: Image Docker
+
+on:
+  release:
+    types: [published]
+  # Pour publier l'image d'une version déjà parue.
+  workflow_dispatch:
+    inputs:
+      etiquette:
+        description: "Étiquette de la version (par exemple v1.0.0)"
+        required: true
+      latest:
+        description: "Marquer aussi l'image comme « latest »"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    env:
+      ETIQUETTE: ${{ github.event.release.tag_name || inputs.etiquette }}
+      LATEST: ${{ (github.event_name == 'release' && !github.event.release.prerelease) || inputs.latest == true }}
+      IMAGE: ghcr.io/ouassimtijini-maker/kynovara
+    steps:
+      - name: Vérifier l'étiquette
+        run: |
+          if [[ ! "$ETIQUETTE" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "étiquette invalide : $ETIQUETTE" >&2
+            exit 1
+          fi
+          echo "VERSION=${ETIQUETTE#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.ETIQUETTE }}
+      - name: Construire l'image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=$VERSION" \
+            --label "org.opencontainers.image.revision=$(git rev-parse HEAD)" \
+            --label "org.opencontainers.image.licenses=MIT OR Apache-2.0" \
+            --label "org.opencontainers.image.description=Nœud Kynovara (kynovarad et kynovara-cli)" \
+            -t "$IMAGE:$VERSION" .
+          docker run --rm --entrypoint kynovara-cli "$IMAGE:$VERSION" --version
+      - name: Publier sur ghcr.io
+        env:
+          JETON: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$JETON" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$VERSION"
+          if [ "$LATEST" = "true" ]; then
+            docker tag "$IMAGE:$VERSION" "$IMAGE:latest"
+            docker push "$IMAGE:latest"
+          fi

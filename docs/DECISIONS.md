@@ -25,9 +25,10 @@ les logiciels et services financiers (OPIC au Canada, USPTO, EUIPO).
 **Où** : textes et messages (`README.md`, `docs/`, messages de genèse dans
 `crates/kynovara-core/src/params.rs`, `USER_AGENT` dans `crates/kynovara-node/src/node.rs`).
 
-**Logo — choisi le 31 octobre 2026 : « Bloc »** : un K fait de blocs, le bloc
-en pointillé en haut à droite étant le prochain bloc à miner. Fichiers et
-règles d'usage dans [`logo/`](../logo/LISEZMOI.md). Avant le réseau principal,
+**Logo — choisi le 1er décembre 2026 : la pièce turquoise** : un K dans un
+anneau, avec les deux barres des symboles monétaires, au-dessus du nom KYNO ;
+fourni par le fondateur, il remplace le logo « Bloc » du 31 octobre 2026.
+Fichiers et règles d'usage dans [`logo/`](../logo/LISEZMOI.md). Reste à
 vérifier qu'aucune marque déposée ne lui ressemble, avec le nom.
 
 ## 2. Symbole (ticker) — choisi : `KYNO`

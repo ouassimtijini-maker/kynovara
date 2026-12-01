@@ -1,8 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="logo/kyno-logo-sombre.svg">
-    <img src="logo/kyno-logo.svg" alt="KYNO · Kynovara" width="420">
-  </picture>
+  <img src="logo/kyno-logo.png" alt="KYNO · Kynovara" width="320">
 </p>
 
 # Kynovara
