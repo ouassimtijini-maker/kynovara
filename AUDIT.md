@@ -25,7 +25,7 @@ renommage.
 |---|---|
 | Développement local, `regtest` | **Prêt.** |
 | Réseau de test (`testnet`) entre tes machines ou avec des volontaires | **Prêt**, avec les limites connues ci-dessous. |
-| Réseau principal (`mainnet`) avec de la vraie valeur | **Pas prêt.** Un point bloquant (R-02) ; R-01 est traité par RandomX en 0.4.0 (relu de façon indépendante, constats corrigés) mais doit encore être éprouvé sur le testnet (activation au bloc 21 000) ; restent les décisions de `docs/DECISIONS.md`, un audit externe et la phase juridique de `docs/LANCEMENT.md`. Le nœud refuse d'ailleurs de démarrer sur le mainnet tant que sa genèse n'existe pas. |
+| Réseau principal (`mainnet`) avec de la vraie valeur | **Pas prêt.** Un point bloquant (R-02) ; R-01 est traité par RandomX en 0.4.0 (relu de façon indépendante, constats corrigés) mais doit encore être éprouvé sur le testnet (activation au bloc 21 000) ; restent les décisions de `docs/DECISIONS.md`, un audit externe et la phase juridique de `docs/LANCEMENT.md`. **Lancé quand même le 1er décembre 2026 (version 1.0.0)**, à la demande du fondateur, sans que ces points soient réglés : voir la section 1.0.0. |
 
 Aucun constat ouvert ne permet aujourd'hui de **créer de la monnaie**, de
 **dépenser les pièces d'autrui** ou de faire accepter **deux dépenses de la
@@ -106,6 +106,40 @@ indépendante, dont un de gravité élevée (V-1), tous corrigés sauf V-7
 Échelle de gravité : **Critique** (perte de fonds ou scission du réseau,
 exploitable), **Élevée** (déni de service grave, perte de données, ou piège
 latent menant à une perte de fonds), **Moyenne**, **Faible**, **Info**.
+
+---
+
+## Version 1.0.0 : lancement du réseau principal
+
+Le 1er décembre 2026, à la demande du fondateur, le réseau principal a été
+lancé **avant** les étapes que ce rapport jugeait nécessaires : le verdict
+ci-dessus (« Pas prêt ») ne change pas.
+
+**Ce qui change dans le code** : seulement les paramètres du réseau principal
+(`MAINNET`, `crates/kynovara-core/src/params.rs`) et la version. Genèse minée
+le jour même (empreinte `8f01bdf3…3cfc2cd0`, cible 2²⁴⁰), clé maîtresse du
+fondateur pour les points de contrôle (fin au bloc 525 600), nœud d'amorçage
+`51.222.143.109:9733`, rodage jusqu'au bloc 21 600. Les règles de consensus
+et le comportement sur le testnet sont ceux de la 0.4.0. Les 223 tests
+passent, dont la vérification de la genèse et de sa preuve RandomX.
+
+**Risques acceptés au lancement** :
+
+- R-02 (synchronisation par en-têtes d'abord) et les autres limites connues
+  ci-dessous restent ouvertes ;
+- RandomX n'avait jamais tourné sur un réseau public : le testnet ne l'active
+  qu'au bloc 21 000, vers le 2 décembre 2026. Un défaut découvert là touche
+  aussi le réseau principal ;
+- aucun audit externe ni vérification juridique ; un seul nœud d'amorçage ;
+  programmes non signés ;
+- les points de contrôle protègent l'historique, mais concentrent un pouvoir
+  entre les mains du fondateur jusqu'au bloc 525 600.
+
+**Garde-fou principal** : aucun envoi n'est possible avant le bloc 21 600
+(environ 30 jours). Tant qu'aucune pièce n'a changé de mains, un défaut de
+consensus peut être corrigé par une nouvelle version, voire en relançant la
+chaîne, sans léser personne. À surveiller en priorité : le passage du
+bloc 21 000 sur le testnet.
 
 ---
 
@@ -434,6 +468,9 @@ enregistré avant diffusion).
 ---
 
 ## Avant un lancement public
+
+Le réseau principal a été lancé le 1er décembre 2026 sans attendre ces
+étapes (section 1.0.0) ; elles restent à faire.
 
 1. R-01 : fait en 0.4.0 (RandomX), à éprouver sur le testnet et à faire
    relire de façon indépendante. Implémenter R-02 (en-têtes d'abord, travail

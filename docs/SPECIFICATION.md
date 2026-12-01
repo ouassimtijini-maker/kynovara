@@ -7,7 +7,7 @@ de référence est dans `crates/kynovara-core`.
 
 ## 1. Paramètres par réseau
 
-| Paramètre | mainnet (non lancé) | testnet | regtest |
+| Paramètre | mainnet (lancé le 1er décembre 2026) | testnet | regtest |
 |---|---|---|---|
 | Préfixe d'adresse (HRP) | `kyn` | `tkyn` | `rkyn` |
 | Octets magiques (P2P) | `KYNM` | `KYNT` | `KYNR` |
@@ -17,14 +17,16 @@ de référence est dans `crates/kynovara-core`.
 | Fenêtre LWMA (N) | 120 blocs | 60 blocs | — (difficulté fixe) |
 | Cible minimale (`pow_limit`), SHA-256 double | — | 2²⁴⁰ − 1 | 2²⁵⁵ − 1 |
 | Cible minimale, RandomX | 2²⁴⁸ − 1 (provisoire) | 2²⁴⁸ − 1 | — |
-| Cible de la genèse | 2²⁴⁰ − 1 (provisoire, à fixer au lancement) | 2²²⁶ − 1 | 2²⁵⁵ − 1 |
+| Cible de la genèse | 2²⁴⁰ − 1 | 2²²⁶ − 1 | 2²⁵⁵ − 1 |
+| Bloc de genèse | `8f01bdf3…3cfc2cd0` (1er décembre 2026) | `00000000a8fcd29f…a9258505` (29 octobre 2026) | fixé par le code |
 | Cible des premiers blocs RandomX | celle de la genèse | 2²⁴² − 1 (blocs 21 000 à 21 060) | — |
 | Horodatage max. dans le futur (FTL) | 720 s | 360 s | 86 400 s |
 | Récompense initiale | 50 KYNO | 50 KYNO | 50 KYNO |
 | Division par deux tous les | 1 051 200 blocs (≈ 4 ans) | 1 051 200 | 150 |
 | Maturité des récompenses | 100 blocs | 100 | 100 |
 | Type de pièce SLIP-44 | 9733 (provisoire) | 1 | 1 |
-| Fin du rodage : premiers envois au bloc | 21 600 (proposition, ≈ 30 jours) | 6 000 | 0 (aucun rodage) |
+| Fin du rodage : premiers envois au bloc | 21 600 (≈ 30 jours) | 6 000 | 0 (aucun rodage) |
+| Nœud d'amorçage | `51.222.143.109:9733` | `51.222.143.109:19733` | aucun |
 
 Unités : 1 KYNO = 100 000 000 unités. Tous les montants sont des entiers
 d'unités ; aucun nombre à virgule flottante n'intervient dans le consensus.

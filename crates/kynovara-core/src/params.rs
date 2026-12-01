@@ -1,9 +1,8 @@
 //! Paramètres de consensus de chaque réseau.
 //!
 //! Trois réseaux :
-//! - **mainnet** : le futur réseau principal. Il n'est **pas encore lancé** :
-//!   son bloc de genèse sera créé lors de la cérémonie de lancement (voir
-//!   docs/LANCEMENT.md). Le nœud refuse de démarrer dessus d'ici là ;
+//! - **mainnet** : le réseau principal, lancé en version 1.0.0 (genèse minée
+//!   le 1er décembre 2026, voir docs/LANCEMENT.md) ;
 //! - **testnet** : réseau de test avec une vraie difficulté, pour miner sur
 //!   ton PC ou entre quelques machines ;
 //! - **regtest** : réseau de développement local où les blocs se minent
@@ -253,8 +252,7 @@ impl ConsensusParams {
     }
 }
 
-/// Réseau principal — PAS ENCORE LANCÉ. Les valeurs de genèse sont des
-/// espaces réservés : elles seront fixées lors de la cérémonie de lancement.
+/// Réseau principal, lancé en version 1.0.0 (genèse du 1er décembre 2026).
 pub static MAINNET: ConsensusParams = ConsensusParams {
     network: Network::Mainnet,
     hrp: "kyn",
@@ -265,9 +263,9 @@ pub static MAINNET: ConsensusParams = ConsensusParams {
     pow_limit: U256::low_bits(248),
     // RandomX dès la genèse (décidé le 20 novembre 2026, DECISIONS.md § 4).
     // Mêmes intervalles de clé que Monero, qui a aussi des blocs de 2 minutes.
-    // Cibles provisoires, à ajuster lors du lancement selon la puissance
-    // attendue (DECISIONS.md § 8) : 2^240 demande environ 65 000 essais par
-    // bloc, soit 2 minutes pour une dizaine de processeurs.
+    // Cible initiale fixée au lancement (DECISIONS.md § 8) : 2^240, environ
+    // 65 000 essais par bloc, soit 2 minutes pour une dizaine de fils en mode
+    // léger ; la difficulté s'ajuste ensuite à chaque bloc.
     randomx: Some(RandomXParams {
         activation_height: 0,
         pow_limit: U256::low_bits(248),
@@ -275,12 +273,15 @@ pub static MAINNET: ConsensusParams = ConsensusParams {
         key_interval: 2048,
         key_lag: 64,
     }),
+    // Minée le 1er décembre 2026 à 1 h 20 UTC (8 fils, 93 s). Le message cite
+    // le bloc 20 025 du testnet (1 h 05 UTC) : la genèse ne peut pas être
+    // antérieure à ce bloc, donc personne n'a miné en secret avant.
     genesis: GenesisParams {
-        timestamp: 0,
+        timestamp: 1_796_088_000,
         target: U256::low_bits(240),
-        nonce: 0,
-        message: "Kynovara mainnet - a definir lors du lancement",
-        hash: None,
+        nonce: 37_995,
+        message: "Kynovara 2026-12-01 testnet 20025 0000000154d553d8c480dfce",
+        hash: Some(Hash256::from_hex_const("8f01bdf34f81a28fca63d00dcaee02af8e314595fc228bfe981ed7193cfc2cd0")),
     },
     target_spacing: 120,
     lwma_window: 120,
@@ -291,14 +292,18 @@ pub static MAINNET: ConsensusParams = ConsensusParams {
     halving_interval: 1_051_200,
     coinbase_maturity: 100,
     slip44_coin_type: 9733,
-    // Décidés lors de la cérémonie de lancement (docs/LANCEMENT.md).
+    // Clé maîtresse du fondateur (créée le 1er décembre 2026 avec
+    // « kynovara-cli checkpoint master-new »). Fin : environ 2 ans de blocs.
     checkpoint_master: None,
-    checkpoint_sunset_height: 0,
+    checkpoint_sunset_height: 525_600,
+    // Aucun point signé au lancement.
     release_checkpoints: &[],
-    // Proposition : 30 jours de rodage (à trancher au lancement, DECISIONS.md § 13).
+    // Rodage de 30 jours, fixé au lancement (DECISIONS.md § 13) : envois
+    // possibles à partir du bloc 21 600.
     transfers_unlock_height: 21_600,
-    // Fixés lors de la cérémonie de lancement.
-    seeds: &[],
+    // Serveur public du fondateur (OVH, Beauharnois, Québec), le même que
+    // pour le réseau de test.
+    seeds: &["51.222.143.109:9733"],
 };
 
 /// Réseau de test.
@@ -418,7 +423,7 @@ mod tests {
                 assert_eq!(addr.port(), p.default_p2p_port, "{net} : {seed}");
             }
         }
-        assert!(MAINNET.seeds.is_empty(), "fixés seulement au lancement");
+        assert!(!MAINNET.seeds.is_empty());
         assert!(!TESTNET.seeds.is_empty());
     }
 
@@ -453,7 +458,7 @@ mod tests {
         assert_ne!(MAINNET.magic, TESTNET.magic);
         assert_ne!(TESTNET.magic, REGTEST.magic);
         assert_ne!(MAINNET.hrp, TESTNET.hrp);
-        assert!(!MAINNET.is_launched());
+        assert!(MAINNET.is_launched());
     }
 
     #[test]
@@ -536,9 +541,12 @@ mod tests {
         // Le rodage doit finir pendant que le fondateur protège encore la
         // chaîne, et le regtest ne doit jamais bloquer les envois.
         assert!(TESTNET.transfers_unlock_height <= TESTNET.checkpoint_sunset_height);
+        assert!(MAINNET.transfers_unlock_height <= MAINNET.checkpoint_sunset_height);
         assert!(REGTEST.transfers_allowed(1));
         assert!(!TESTNET.transfers_allowed(5_999));
         assert!(TESTNET.transfers_allowed(6_000));
+        assert!(!MAINNET.transfers_allowed(21_599));
+        assert!(MAINNET.transfers_allowed(21_600));
     }
 
     #[test]

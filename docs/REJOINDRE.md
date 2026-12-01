@@ -1,13 +1,14 @@
-# Rejoindre le réseau de test Kynovara
+# Rejoindre Kynovara (réseau principal ou réseau de test)
 
-> ⚠️ **Réseau de test : les KYNO n'ont aucune valeur. Aucune vente, aucune
-> prévente, aucun investissement, aucune promesse.** Lis [AVIS.md](../AVIS.md).
+> ⚠️ **Logiciel expérimental, lancé sans audit externe : lis d'abord
+> [AVIS.md](../AVIS.md).** Les KYNO ne sont pas un placement ; ceux du réseau
+> de test n'ont aucune valeur.
 
-> 🔁 **Mise à jour obligatoire avant le bloc 21 000 (vers le 2 décembre
-> 2026)** : à partir de ce bloc, la preuve de travail passe de SHA-256 à
-> **RandomX**. Un nœud 0.3.x refusera les nouveaux blocs et restera bloqué sur
-> une ancienne chaîne. Passe en 0.4.0 (section « Mettre à jour » plus bas) ;
-> ta chaîne et ton portefeuille sont conservés.
+> 🔁 **Réseau de test : mise à jour obligatoire avant le bloc 21 000 (vers le
+> 2 décembre 2026)** : à partir de ce bloc, sa preuve de travail passe de
+> SHA-256 à **RandomX**. Un nœud 0.3.x refusera les nouveaux blocs et restera
+> bloqué sur une ancienne chaîne. Passe en 0.4.0 ou plus (section « Mettre à
+> jour » plus bas) ; ta chaîne et ton portefeuille sont conservés.
 
 Il te faut un ordinateur sous Windows, macOS ou Linux, **Docker**, environ
 2 Go d'espace disque et **1 Go de mémoire libre** (RandomX : 256 Mio par fil
@@ -15,13 +16,20 @@ de minage, plus 512 Mio au plus pour vérifier les blocs). **Aucun port à
 ouvrir** : ton nœud contacte lui-même le serveur public et n'accepte, par
 défaut, aucune connexion venue d'Internet.
 
-| | |
-|---|---|
-| Serveur public (nœud d'amorçage) | `51.222.143.109:19733` (inscrit dans le logiciel depuis la version 0.3.2) |
-| Bloc de genèse | `00000000a8fcd29f180f31ecbe6d2b3a6893eabe8b74c4c65abf3257a9258505` |
-| Adresses | `tkyn1…` |
-| Envois | possibles à partir du bloc 6 000 (vers le 7 novembre 2026) |
-| Preuve de travail | SHA-256 double jusqu'au bloc 20 999, **RandomX** à partir du bloc 21 000 |
+| | Réseau principal | Réseau de test |
+|---|---|---|
+| Serveur public (nœud d'amorçage) | `51.222.143.109:9733` | `51.222.143.109:19733` |
+| Bloc de genèse | `8f01bdf34f81a28fca63d00dcaee02af8e314595fc228bfe981ed7193cfc2cd0` | `00000000a8fcd29f180f31ecbe6d2b3a6893eabe8b74c4c65abf3257a9258505` |
+| Adresses | `kyn1…` | `tkyn1…` |
+| Envois | possibles à partir du bloc 21 600 (environ 30 jours après le lancement du 1er décembre 2026) | possibles depuis le bloc 6 000 (7 novembre 2026) |
+| Preuve de travail | **RandomX** dès la genèse | SHA-256 double jusqu'au bloc 20 999, **RandomX** à partir du bloc 21 000 |
+| Valeur | aucune promesse ([AVIS.md](../AVIS.md)) | aucune |
+
+**Réseau principal** : les commandes de ce guide visent le réseau de test.
+Pour le réseau principal, nomme le conteneur et le volume `kynovara-mainnet`
+au lieu de `kynovara`, et ajoute `--network mainnet` au `docker run` (après le
+nom de l'image) et à chaque commande `kynovara-cli`. Par exemple :
+`docker exec kynovara-mainnet kynovara-cli --network mainnet --datadir /data info`.
 
 Installer Docker : [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 sous Windows ou macOS ; sous Ubuntu ou Debian, `sudo apt install docker.io`
@@ -29,25 +37,25 @@ sous Windows ou macOS ; sous Ubuntu ou Debian, `sudo apt install docker.io`
 
 ## 1. Télécharger et vérifier
 
-Télécharge `kynovara-0.4.0.zip` sur la
+Télécharge `kynovara-1.0.0.zip` sur la
 [page des versions](https://github.com/ouassimtijini-maker/kynovara/releases)
 et compare son empreinte SHA-256 à celle qui est publiée à côté :
 
 ```powershell
-Get-FileHash .\kynovara-0.4.0.zip          # Windows (PowerShell)
+Get-FileHash .\kynovara-1.0.0.zip          # Windows (PowerShell)
 ```
 
 ```sh
-shasum -a 256 kynovara-0.4.0.zip           # macOS ou Linux
+shasum -a 256 kynovara-1.0.0.zip           # macOS ou Linux
 ```
 
-Décompresse l'archive : tu obtiens le dossier `kynovara-0.4.0`.
+Décompresse l'archive : tu obtiens le dossier `kynovara-1.0.0`.
 
 ## 2. Construire l'image (une fois, 10 à 20 minutes)
 
 ```sh
-cd kynovara-0.4.0
-docker build -t kynovara:0.4.0 .
+cd kynovara-1.0.0
+docker build -t kynovara:1.0.0 .
 ```
 
 La construction compile le code source et relance **tous les tests** du
@@ -56,7 +64,7 @@ projet ; elle s'arrête si un seul échoue.
 ## 3. Démarrer le nœud
 
 ```sh
-docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:0.4.0
+docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:1.0.0
 ```
 
 Le nœud rejoint le serveur public et télécharge la chaîne. `--cpus 2` le limite
@@ -83,7 +91,7 @@ dans le volume `kynovara` :
 
 ```sh
 docker rm -f kynovara
-docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:0.4.0 --mine --mining-address <ton-adresse-tkyn1> --threads 2
+docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:1.0.0 --mine --mining-address <ton-adresse-tkyn1> --threads 2
 ```
 
 Le minage reprend tout seul après un redémarrage de l'ordinateur. Une
@@ -118,9 +126,9 @@ docker logs -f kynovara                                                # journal
   [spécification](SPECIFICATION.md), § 14.
 - **Mettre à jour** : construis la nouvelle image (`docker build -t
   kynovara:<version> .`), puis `docker rm -f kynovara` et relance `docker run`
-  avec la nouvelle image. Le volume garde la chaîne et le portefeuille. Pour
-  la 0.4.0 (RandomX), fais-le **avant le bloc 21 000** ; `info` affiche
-  « RandomX à partir du bloc 21000 (dans N blocs) » quand c'est fait.
+  avec la nouvelle image. Le volume garde la chaîne et le portefeuille. Sur
+  le réseau de test, passe en 0.4.0 ou plus **avant le bloc 21 000** ; `info`
+  affiche « RandomX à partir du bloc 21000 (dans N blocs) » quand c'est fait.
 - **Blocs RandomX** : à partir du bloc 21 000, l'identifiant d'un bloc ne
   commence plus par des zéros. C'est normal : il reste le double SHA-256 de
   l'en-tête, mais la preuve de travail est désormais l'empreinte RandomX
@@ -139,14 +147,22 @@ docker logs -f kynovara                                                # journal
 
 ---
 
-## Join the Kynovara test network (English)
+## Join Kynovara (English)
+
+**Main network** (launched on December 1, 2026, without an external audit;
+read `AVIS.md` first): follow the steps below, but name the container and the
+volume `kynovara-mainnet` and add `--network mainnet` to `docker run` (after
+the image name) and to every `kynovara-cli` command. The node finds the
+public seed `51.222.143.109:9733` by itself; addresses start with `kyn1`;
+transfers are locked until block 21,600 (about 30 days after launch). KYNO
+are not an investment and come with no promise of value.
 
 **Test network: KYNO have no value; nothing is for sale.** With Docker:
-download `kynovara-0.4.0.zip` from the
+download `kynovara-1.0.0.zip` from the
 [releases page](https://github.com/ouassimtijini-maker/kynovara/releases),
 check its SHA-256 against the one published next to it, unzip, then
-`docker build -t kynovara:0.4.0 .` and
-`docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:0.4.0`.
+`docker build -t kynovara:1.0.0 .` and
+`docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:1.0.0`.
 The node finds the public seed `51.222.143.109:19733` by itself; no port
 needs to be opened. Create a wallet with
 `docker exec -it kynovara kynovara-cli --datadir /data wallet create`, and to
