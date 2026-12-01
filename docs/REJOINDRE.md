@@ -29,8 +29,9 @@ sous Windows ou macOS ; sous Ubuntu ou Debian, `sudo apt install docker.io`
 
 ## 1. Télécharger et vérifier
 
-Télécharge `kynovara-0.4.0.zip` et compare son empreinte SHA-256 à celle qui
-est publiée à côté :
+Télécharge `kynovara-0.4.0.zip` sur la
+[page des versions](https://github.com/ouassimtijini-maker/kynovara/releases)
+et compare son empreinte SHA-256 à celle qui est publiée à côté :
 
 ```powershell
 Get-FileHash .\kynovara-0.4.0.zip          # Windows (PowerShell)
@@ -141,7 +142,9 @@ docker logs -f kynovara                                                # journal
 ## Join the Kynovara test network (English)
 
 **Test network: KYNO have no value; nothing is for sale.** With Docker:
-download `kynovara-0.4.0.zip`, check its SHA-256, unzip, then
+download `kynovara-0.4.0.zip` from the
+[releases page](https://github.com/ouassimtijini-maker/kynovara/releases),
+check its SHA-256 against the one published next to it, unzip, then
 `docker build -t kynovara:0.4.0 .` and
 `docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:0.4.0`.
 The node finds the public seed `51.222.143.109:19733` by itself; no port
