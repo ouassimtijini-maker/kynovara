@@ -295,7 +295,7 @@ pub static MAINNET: ConsensusParams = ConsensusParams {
     // Clé maîtresse du fondateur (créée le 1er décembre 2026 avec
     // « kynovara-cli checkpoint master-new »). Fin : environ 2 ans de blocs.
     checkpoint_master: Some(PublicKey(
-        Hash256::from_hex_const("35afa0303a8d8784f5740bcd8988dc9aef2ac40bb1b33b1e18415ba66994c356").0,
+        Hash256::from_hex_const("924f1eb3aade301f7e60cf7c670435d2c295286b2f944108d5e86fc472ca73a2").0,
     )),
     checkpoint_sunset_height: 525_600,
     // Aucun point signé au lancement.
