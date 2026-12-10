@@ -22,13 +22,12 @@ son propre réseau, son propre bloc de genèse, son propre minage.
 
 ## Rejoindre le réseau principal
 
-Avec Docker, à partir de l'archive de la
-[dernière version](https://github.com/ouassimtijini-maker/kynovara/releases)
-(détails : [docs/REJOINDRE.md](docs/REJOINDRE.md)) :
+Avec Docker, sans rien compiler, grâce à l'image officielle que GitHub
+construit à partir du code de chaque version (détails :
+[docs/REJOINDRE.md](docs/REJOINDRE.md)) :
 
 ```sh
-docker build -t kynovara:1.0.0 .
-docker run -d --name kynovara-mainnet --restart unless-stopped --cpus 2 -v kynovara-mainnet:/data kynovara:1.0.0 --network mainnet
+docker run -d --name kynovara-mainnet --restart unless-stopped --cpus 2 -v kynovara-mainnet:/data ghcr.io/ouassimtijini-maker/kynovara:1.0.0 --network mainnet
 docker exec kynovara-mainnet kynovara-cli --network mainnet --datadir /data info
 ```
 
@@ -36,13 +35,18 @@ Le nœud trouve seul le serveur public `51.222.143.109:9733` ; aucun port à
 ouvrir. On mine dès maintenant, mais les envois sont bloqués jusqu'au
 bloc 21 600 (période de rodage).
 
+L'image vise les processeurs x86-64. Sur un appareil ARM (Mac Apple
+Silicon…), ou pour ne faire confiance qu'au code source, compile-la toi-même
+à partir de l'archive de la
+[dernière version](https://github.com/ouassimtijini-maker/kynovara/releases).
+
 ## Rejoindre le réseau de test
 
 Mêmes commandes, sans `--network mainnet`, avec un autre nom de conteneur et
 de volume :
 
 ```sh
-docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:1.0.0
+docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data ghcr.io/ouassimtijini-maker/kynovara:1.0.0
 docker exec kynovara kynovara-cli --datadir /data info
 ```
 

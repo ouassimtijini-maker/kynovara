@@ -35,6 +35,17 @@ Installer Docker : [Docker Desktop](https://www.docker.com/products/docker-deskt
 sous Windows ou macOS ; sous Ubuntu ou Debian, `sudo apt install docker.io`
 (puis ajoute `sudo` devant chaque commande `docker`).
 
+## Voie rapide : l'image officielle
+
+Pour ne rien compiler, saute les étapes 1 et 2, et remplace `kynovara:1.0.0`
+par `ghcr.io/ouassimtijini-maker/kynovara:1.0.0` dans les commandes suivantes.
+GitHub construit cette image à partir du code de la version, après avoir
+relancé tous les tests ; Docker la télécharge au premier démarrage.
+
+Elle vise les processeurs x86-64, ceux de la plupart des PC et des serveurs.
+Sur un appareil ARM (Mac Apple Silicon, Raspberry Pi…), ou pour ne faire
+confiance qu'au code source, suis les étapes 1 et 2.
+
 ## 1. Télécharger et vérifier
 
 Télécharge `kynovara-1.0.0.zip` sur la
@@ -125,7 +136,8 @@ docker logs -f kynovara                                                # journal
   s'arrête définitivement au bloc 525 600 ; voir la
   [spécification](SPECIFICATION.md), § 14.
 - **Mettre à jour** : construis la nouvelle image (`docker build -t
-  kynovara:<version> .`), puis `docker rm -f kynovara` et relance `docker run`
+  kynovara:<version> .`) ou prends l'image officielle de la nouvelle version,
+  puis `docker rm -f kynovara` et relance `docker run`
   avec la nouvelle image. Le volume garde la chaîne et le portefeuille. Sur
   le réseau de test, passe en 0.4.0 ou plus **avant le bloc 21 000** ; `info`
   affiche « RandomX à partir du bloc 21000 (dans N blocs) » quand c'est fait.
@@ -163,6 +175,8 @@ download `kynovara-1.0.0.zip` from the
 check its SHA-256 against the one published next to it, unzip, then
 `docker build -t kynovara:1.0.0 .` and
 `docker run -d --name kynovara --restart unless-stopped --cpus 2 -v kynovara:/data kynovara:1.0.0`.
+To skip the build on an x86-64 machine, use the official image
+`ghcr.io/ouassimtijini-maker/kynovara:1.0.0` instead of `kynovara:1.0.0`.
 The node finds the public seed `51.222.143.109:19733` by itself; no port
 needs to be opened. Create a wallet with
 `docker exec -it kynovara kynovara-cli --datadir /data wallet create`, and to
